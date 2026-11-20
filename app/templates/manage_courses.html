@@ -1,0 +1,129 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manage Courses | Feedback NLP{% endblock %}
+{% block page_title %}Course Management{% endblock %}
+
+{% block content %}
+
+<!-- Add Course Form -->
+<div class="card" style="margin-bottom: 24px;">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-book-open"></i>
+        Add New Course
+      </h3>
+      <p class="card-subtitle">
+        Enter course details to register a new course.
+      </p>
+    </div>
+  </div>
+
+  <form method="POST"
+        action="{{ url_for('admin_management.manage_courses') }}"
+        style="padding: 24px;">
+
+    <div style="margin-bottom: 16px;">
+      <label for="code">Course Code</label>
+      <input type="text"
+             id="code"
+             name="code"
+             class="form-control"
+             placeholder="e.g. AI305"
+             maxlength="20"
+             required>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <label for="name">Course Name</label>
+      <input type="text"
+             id="name"
+             name="name"
+             class="form-control"
+             placeholder="e.g. Natural Language Processing"
+             maxlength="150"
+             required>
+    </div>
+
+    <div style="margin-bottom: 16px;">
+      <label for="department">Department</label>
+      <input type="text"
+             id="department"
+             name="department"
+             class="form-control"
+             placeholder="e.g. AI & DS"
+             maxlength="100"
+             required>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <label for="semester">Semester</label>
+      <input type="text"
+             id="semester"
+             name="semester"
+             class="form-control"
+             placeholder="e.g. 5"
+             maxlength="20"
+             required>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i>
+      Add Course
+    </button>
+
+  </form>
+</div>
+
+<!-- Registered Courses Table -->
+<div class="card">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-book"></i>
+        Registered Courses
+      </h3>
+      <p class="card-subtitle">
+        Total Courses: {{ course_list|length }}
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Course Code</th>
+          <th>Course Name</th>
+          <th>Department</th>
+          <th>Semester</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for course in course_list %}
+        <tr>
+          <td>{{ course.id }}</td>
+          <td><strong>{{ course.code }}</strong></td>
+          <td>{{ course.name }}</td>
+          <td>{{ course.department }}</td>
+          <td>{{ course.semester }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center;">
+            No courses registered yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}

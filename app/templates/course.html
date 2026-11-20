@@ -1,0 +1,217 @@
+
+{% extends "base.html" %}
+
+{% block title %}Course Directory & Analytics | Intelligent Feedback NLP{% endblock %}
+{% block page_title %}Courses Overview{% endblock %}
+
+{% block content %}
+
+<!-- DATA SOURCE FILTER -->
+<div class="card" style="margin-bottom: 24px; padding: 20px;">
+
+  <form method="GET"
+        action="{{ url_for('dashboard.course_list_view') }}">
+
+    <label for="data_source"
+           class="form-label"
+           style="font-weight: 600; display: block; margin-bottom: 10px;">
+      <i class="fa-solid fa-filter"></i>
+      Select Feedback Data Source
+    </label>
+
+    <select name="data_source"
+            id="data_source"
+            class="form-control"
+            onchange="this.form.submit()">
+
+      <option value="REAL"
+        {% if data_source == "REAL" %}selected{% endif %}>
+        Real Student Submissions
+      </option>
+
+      <option value="SYNTHETIC"
+        {% if data_source == "SYNTHETIC" %}selected{% endif %}>
+        Synthetic Demo Feedback
+      </option>
+
+      <option value="ALL"
+        {% if data_source == "ALL" %}selected{% endif %}>
+        All Feedback
+      </option>
+
+    </select>
+
+  </form>
+
+</div>
+
+
+<!-- COURSE ANALYTICS TABLE -->
+<div class="card">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-book-bookmark"
+           style="color: var(--primary);"></i>
+        Academic Courses Directory
+      </h3>
+
+      <p class="card-subtitle">
+        Course-wise sentiment statistics for the selected feedback source
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+
+    <table class="table">
+
+      <thead>
+        <tr>
+          <th>Course Code</th>
+          <th>Course Title</th>
+          <th>Semester</th>
+          <th>Total Feedback</th>
+          <th>Positive Ratio</th>
+          <th>Avg Compound</th>
+          <th>Avg Rating</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for item in courses %}
+
+        <tr>
+          <td>
+            <span class="chip chip-neutral" style="font-weight: 700;">
+              {{ item.course.code }}
+            </span>
+          </td>
+
+          <td>
+            <strong>{{ item.course.name }}</strong>
+          </td>
+
+          <td>{{ item.course.semester }}</td>
+
+          <td>
+            <strong>{{ item.total_feedback }}</strong>
+          </td>
+
+          <!-- POSITIVE RATIO -->
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+
+              {% if item.positive_pct >= 50 %}
+                {% set ratio_class = "positive-ratio-high" %}
+              {% else %}
+                {% set ratio_class = "positive-ratio-normal" %}
+              {% endif %}
+
+              <span class="{{ ratio_class }}">
+                {{ item.positive_pct }}%
+              </span>
+
+              <progress class="course-progress"
+                        value="{{ item.positive_pct }}"
+                        max="100">
+              </progress>
+
+            </div>
+          </td>
+
+          <!-- COMPOUND SCORE -->
+          <td>
+            <span style="font-weight: 600;">
+              {{ "+%.4f"|format(item.avg_compound) if item.avg_compound > 0 else "%.4f"|format(item.avg_compound) }}
+            </span>
+          </td>
+
+          <!-- STAR RATING -->
+          <td>
+            <span style="color: #F59E0B; font-weight: 600;">
+              <i class="fa-solid fa-star"></i>
+              {{ item.avg_rating }}
+            </span>
+          </td>
+
+          <!-- COURSE DETAILS -->
+          <td>
+            <a href="{{ url_for('dashboard.course_detail_view', id=item.course.id, data_source=data_source) }}"
+               class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-magnifying-glass-chart"></i>
+              View Insights
+            </a>
+          </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+          <td colspan="8"
+              style="text-align: center; padding: 30px; color: var(--text-muted);">
+
+            <i class="fa-solid fa-book-open"
+               style="font-size: 1.5rem; margin-bottom: 10px;"></i>
+
+            <p>
+              No courses have received feedback from the selected data source.
+            </p>
+
+          </td>
+        </tr>
+
+        {% endfor %}
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</div>
+
+
+<!-- COURSE PROGRESS BAR STYLES -->
+<style>
+.positive-ratio-high {
+    font-weight: 700;
+    color: var(--positive-text);
+}
+
+.positive-ratio-normal {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.course-progress {
+    width: 70px;
+    height: 6px;
+    border: none;
+    appearance: none;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.course-progress::-webkit-progress-bar {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+.course-progress::-webkit-progress-value {
+    background: var(--positive);
+    border-radius: 3px;
+}
+
+.course-progress::-moz-progress-bar {
+    background: var(--positive);
+    border-radius: 3px;
+}
+</style>
+
+{% endblock %}

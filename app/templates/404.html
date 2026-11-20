@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+
+{% block title %}{{ error_title|default("Page Not Found") }} | Intelligent Feedback NLP{% endblock %}
+
+{% block public_content %}
+<div style="min-height: calc(100vh - 200px); display: flex; align-items: center; justify-content: center; text-align: center; padding: 2rem;">
+  <div style="max-width: 500px;">
+    <div style="font-size: 5rem; font-weight: 800; color: var(--primary); line-height: 1; margin-bottom: 1rem;">
+      {{ error_code|default(404) }}
+    </div>
+    <h2 style="font-size: 1.75rem; font-weight: 700; color: var(--text); margin-bottom: 0.75rem;">
+      {{ error_title|default("Page Not Found") }}
+    </h2>
+    <p style="color: var(--text-muted); font-size: 1rem; margin-bottom: 2rem;">
+      {{ error_message|default("The requested analytical resource or view could not be located.") }}
+    </p>
+    <a href="{{ url_for('feedback.index') }}" class="btn btn-primary">
+      <i class="fa-solid fa-house"></i> Return to Homepage
+    </a>
+  </div>
+</div>
+{% endblock %}

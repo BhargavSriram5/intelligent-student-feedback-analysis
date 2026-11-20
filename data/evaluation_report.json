@@ -1,0 +1,217 @@
+{
+  "dataset_size": 2400,
+  "best_thresholds": {
+    "positive_threshold": 0.12,
+    "negative_threshold": -0.2
+  },
+  "models": {
+    "vader_baseline": {
+      "name": "NLTK VADER (Standard Lexicon, Defaults)",
+      "thresholds": {
+        "positive": 0.05,
+        "negative": -0.05
+      },
+      "metrics": {
+        "accuracy": 0.7729,
+        "macro_f1": 0.7228,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8427,
+            "recall": 0.906,
+            "f1_score": 0.8732,
+            "support": 840
+          },
+          "Neutral": {
+            "precision": 0.821,
+            "recall": 0.3517,
+            "f1_score": 0.4924,
+            "support": 600
+          },
+          "Positive": {
+            "precision": 0.7121,
+            "recall": 0.9198,
+            "f1_score": 0.8027,
+            "support": 960
+          }
+        },
+        "confusion_matrix": [
+          [
+            761,
+            20,
+            59
+          ],
+          [
+            91,
+            211,
+            298
+          ],
+          [
+            51,
+            26,
+            883
+          ]
+        ],
+        "labels": [
+          "Negative",
+          "Neutral",
+          "Positive"
+        ]
+      }
+    },
+    "vader_domain": {
+      "name": "NLTK VADER + Domain Lexicon (Defaults)",
+      "thresholds": {
+        "positive": 0.05,
+        "negative": -0.05
+      },
+      "metrics": {
+        "accuracy": 0.8129,
+        "macro_f1": 0.757,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8766,
+            "recall": 0.9726,
+            "f1_score": 0.9221,
+            "support": 840
+          },
+          "Neutral": {
+            "precision": 0.9254,
+            "recall": 0.3517,
+            "f1_score": 0.5097,
+            "support": 600
+          },
+          "Positive": {
+            "precision": 0.7444,
+            "recall": 0.9615,
+            "f1_score": 0.8391,
+            "support": 960
+          }
+        },
+        "confusion_matrix": [
+          [
+            817,
+            4,
+            19
+          ],
+          [
+            91,
+            211,
+            298
+          ],
+          [
+            24,
+            13,
+            923
+          ]
+        ],
+        "labels": [
+          "Negative",
+          "Neutral",
+          "Positive"
+        ]
+      }
+    },
+    "vader_tuned": {
+      "name": "NLTK VADER + Domain Lexicon (Tuned Thresholds)",
+      "thresholds": {
+        "positive": 0.12,
+        "negative": -0.2
+      },
+      "metrics": {
+        "accuracy": 0.8408,
+        "macro_f1": 0.8065,
+        "per_class": {
+          "Negative": {
+            "precision": 0.8999,
+            "recall": 0.9524,
+            "f1_score": 0.9254,
+            "support": 840
+          },
+          "Neutral": {
+            "precision": 0.851,
+            "recall": 0.495,
+            "f1_score": 0.6259,
+            "support": 600
+          },
+          "Positive": {
+            "precision": 0.7926,
+            "recall": 0.9594,
+            "f1_score": 0.868,
+            "support": 960
+          }
+        },
+        "confusion_matrix": [
+          [
+            800,
+            27,
+            13
+          ],
+          [
+            75,
+            297,
+            228
+          ],
+          [
+            14,
+            25,
+            921
+          ]
+        ],
+        "labels": [
+          "Negative",
+          "Neutral",
+          "Positive"
+        ]
+      }
+    },
+    "sklearn_logistic_regression": {
+      "name": "TF-IDF (1-2 gram) + Logistic Regression Baseline",
+      "metrics": {
+        "accuracy": 1.0,
+        "macro_f1": 1.0,
+        "per_class": {
+          "Negative": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 168
+          },
+          "Neutral": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 120
+          },
+          "Positive": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1_score": 1.0,
+            "support": 192
+          }
+        },
+        "confusion_matrix": [
+          [
+            168,
+            0,
+            0
+          ],
+          [
+            0,
+            120,
+            0
+          ],
+          [
+            0,
+            0,
+            192
+          ]
+        ],
+        "labels": [
+          "Negative",
+          "Neutral",
+          "Positive"
+        ]
+      }
+    }
+  }
+}

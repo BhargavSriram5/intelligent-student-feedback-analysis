@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ faculty.name }} | Faculty Analytics Deep Dive{% endblock %}
+{% block page_title %}{{ faculty.name }}{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 1.5rem;">
+  <a href="{{ url_for('dashboard.faculty_list_view') }}" class="btn btn-secondary btn-sm" style="margin-bottom: 1rem;">
+    <i class="fa-solid fa-arrow-left"></i> Back to Leaderboard
+  </a>
+  <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+    <div>
+      <h2 style="font-size: 1.6rem; font-weight: 700; color: var(--text);">{{ faculty.name }}</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        {{ faculty.title }} &bull; {{ faculty.department }}
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Faculty Specific KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Total Reviews</span>
+      <i class="fa-solid fa-comments" style="color: var(--primary);"></i>
+    </div>
+    <div class="kpi-value">{{ total }}</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Positive Ratio</span>
+      <i class="fa-solid fa-smile" style="color: var(--positive);"></i>
+    </div>
+    <div class="kpi-value" style="color: var(--positive-text);">{{ pos_pct }}%</div>
+    <div class="kpi-subtext">{{ pos }} positive reviews</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Neutral Ratio</span>
+      <i class="fa-solid fa-meh" style="color: #D97706;"></i>
+    </div>
+    <div class="kpi-value" style="color: #B45309;">{{ neu_pct }}%</div>
+    <div class="kpi-subtext">{{ neu }} neutral reviews</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Negative Ratio</span>
+      <i class="fa-solid fa-frown" style="color: var(--negative);"></i>
+    </div>
+    <div class="kpi-value" style="color: var(--negative-text);">{{ neg_pct }}%</div>
+    <div class="kpi-subtext">{{ neg }} negative reviews</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Avg Compound</span>
+      <i class="fa-solid fa-calculator" style="color: var(--accent);"></i>
+    </div>
+    <div class="kpi-value">
+      {{ "+%.4f"|format(avg_compound) if avg_compound > 0 else "%.4f"|format(avg_compound) }}
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Avg Rating</span>
+      <i class="fa-solid fa-star" style="color: #F59E0B;"></i>
+    </div>
+    <div class="kpi-value">{{ avg_rating }} / 5.0</div>
+  </div>
+</div>
+
+<!-- Top Keywords & Phrases -->
+<div class="card" style="margin-bottom: 2rem;">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title"><i class="fa-solid fa-tags" style="color: var(--accent);"></i> Frequent Key Themes</h3>
+      <p class="card-subtitle">Common terms in student feedback for this faculty member</p>
+    </div>
+  </div>
+  <div>
+    {% if keywords and keywords.unigrams %}
+      {% for kw in keywords.unigrams %}
+        <span class="chip" style="font-size: 0.9rem; padding: 0.4rem 0.9rem;">
+          {{ kw.word }} ({{ kw.count }})
+        </span>
+      {% endfor %}
+    {% else %}
+      <p style="color: var(--text-muted); font-size: 0.9rem;">No keywords recorded.</p>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Feedback Comments History -->
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h3 class="card-title"><i class="fa-solid fa-comment-dots" style="color: var(--primary);"></i> Student Feedback Comments ({{ total }})</h3>
+      <p class="card-subtitle">Showing all anonymous feedback submissions</p>
+    </div>
+  </div>
+
+  <div>
+    {% for fb in feedbacks %}
+      <div class="card" style="margin-bottom: 0.85rem; border-left: 4px solid {% if fb.sentiment_label == 'Positive' %}var(--positive){% elif fb.sentiment_label == 'Negative' %}var(--negative){% else %}var(--neutral){% endif %};">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <div>
+            <strong>{{ fb.course.code }} - {{ fb.course.name }}</strong>
+            {% if fb.rating %}
+              <span style="color: #F59E0B; margin-left: 0.5rem;"><i class="fa-solid fa-star"></i> {{ fb.rating }}/5</span>
+            {% endif %}
+          </div>
+          <div>
+            <span class="badge {{ fb.sentiment_label|badge_color }}">
+              {{ fb.sentiment_label }} ({{ "+%.4f"|format(fb.compound_score) if fb.compound_score > 0 else "%.4f"|format(fb.compound_score) }})
+            </span>
+          </div>
+        </div>
+        <p style="font-size: 0.92rem; color: var(--text); margin-bottom: 0.5rem;">{{ fb.text }}</p>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <div>
+            {% for kw in fb.keywords %}
+              <span class="chip">{{ kw }}</span>
+            {% endfor %}
+          </div>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">{{ fb.created_at|format_dt }}</span>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

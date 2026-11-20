@@ -1,0 +1,230 @@
+
+{% extends "base.html" %}
+
+{% block title %}Faculty Performance Leaderboard | Intelligent Feedback NLP{% endblock %}
+{% block page_title %}Faculty Leaderboard{% endblock %}
+
+{% block content %}
+
+<!-- DATA SOURCE FILTER -->
+<div class="card" style="margin-bottom: 24px; padding: 20px;">
+
+  <form method="GET"
+        action="{{ url_for('dashboard.faculty_list_view') }}">
+
+    <label for="data_source"
+           class="form-label"
+           style="font-weight: 600; display: block; margin-bottom: 10px;">
+      <i class="fa-solid fa-filter"></i>
+      Select Feedback Data Source
+    </label>
+
+    <select name="data_source"
+            id="data_source"
+            class="form-control"
+            onchange="this.form.submit()">
+
+      <option value="REAL"
+        {% if data_source == "REAL" %}selected{% endif %}>
+        Real Student Submissions
+      </option>
+
+      <option value="SYNTHETIC"
+        {% if data_source == "SYNTHETIC" %}selected{% endif %}>
+        Synthetic Demo Feedback
+      </option>
+
+      <option value="ALL"
+        {% if data_source == "ALL" %}selected{% endif %}>
+        All Feedback
+      </option>
+
+    </select>
+
+  </form>
+
+</div>
+
+<!-- FACULTY LEADERBOARD -->
+<div class="card">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-trophy"
+           style="color: #F59E0B;"></i>
+        Faculty Performance Rankings
+      </h3>
+      <p class="card-subtitle">
+        Ranked by positive feedback ratio and sentiment compound score
+        for the selected data source
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+
+    <table class="table">
+
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Faculty Member</th>
+          <th>Department</th>
+          <th>Total Feedback</th>
+          <th>Positive Ratio</th>
+          <th>Avg Compound</th>
+          <th>Avg Rating</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% for item in leaderboard %}
+
+        <tr>
+
+          <!-- Rank -->
+          <td>
+            {% if item.total_feedback == 0 %}
+              <span style="color: var(--text-muted);">
+                Unranked
+              </span>
+            {% elif loop.index == 1 %}
+              <span style="font-size: 1.1rem; color: #F59E0B;">
+                <i class="fa-solid fa-medal"></i> #1
+              </span>
+            {% elif loop.index == 2 %}
+              <span style="font-size: 1.1rem; color: #9CA3AF;">
+                <i class="fa-solid fa-medal"></i> #2
+              </span>
+            {% elif loop.index == 3 %}
+              <span style="font-size: 1.1rem; color: #B45309;">
+                <i class="fa-solid fa-medal"></i> #3
+              </span>
+            {% else %}
+              <span style="color: var(--text-muted); font-weight: 600;">
+                #{{ loop.index }}
+              </span>
+            {% endif %}
+          </td>
+
+          <!-- Faculty Information -->
+          <td>
+            <strong>{{ item.faculty.name }}</strong>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+              {{ item.faculty.title }}
+            </div>
+          </td>
+
+          <!-- Department -->
+          <td>{{ item.faculty.department }}</td>
+
+          <!-- Feedback Count -->
+          <td>
+            <strong>{{ item.total_feedback }}</strong>
+          </td>
+
+          <!-- Positive Percentage -->
+          <td>
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+
+              {% if item.positive_pct >= 50 %}
+                {% set ratio_class = "positive-ratio-high" %}
+              {% else %}
+                {% set ratio_class = "positive-ratio-normal" %}
+              {% endif %}
+
+              <span class="{{ ratio_class }}">
+                {{ item.positive_pct }}%
+              </span>
+
+              <progress class="faculty-progress"
+                        value="{{ item.positive_pct }}"
+                        max="100">
+              </progress>
+
+            </div>
+          </td>
+
+          <!-- Average Compound -->
+          <td>
+            <span style="font-weight: 600;">
+              {{ "+%.4f"|format(item.avg_compound) if item.avg_compound > 0 else "%.4f"|format(item.avg_compound) }}
+            </span>
+          </td>
+
+          <!-- Average Rating -->
+          <td>
+            <span style="color: #F59E0B; font-weight: 600;">
+              <i class="fa-solid fa-star"></i>
+              {{ item.avg_rating }}
+            </span>
+          </td>
+
+          <!-- Analytics -->
+          <td>
+            <a href="{{ url_for('dashboard.faculty_detail_view', id=item.faculty.id, data_source=data_source) }}"
+               class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-magnifying-glass-chart"></i>
+              View Analytics
+            </a>
+          </td>
+
+        </tr>
+
+        {% else %}
+
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 24px;">
+            No faculty records available.
+          </td>
+        </tr>
+
+        {% endfor %}
+
+      </tbody>
+    </table>
+
+  </div>
+</div>
+
+<style>
+.positive-ratio-high {
+    font-weight: 700;
+    color: var(--positive-text);
+}
+
+.positive-ratio-normal {
+    font-weight: 700;
+    color: var(--text);
+}
+
+.faculty-progress {
+    width: 70px;
+    height: 6px;
+    border: none;
+    appearance: none;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.faculty-progress::-webkit-progress-bar {
+    background: var(--border);
+    border-radius: 3px;
+}
+
+.faculty-progress::-webkit-progress-value {
+    background: var(--positive);
+    border-radius: 3px;
+}
+
+.faculty-progress::-moz-progress-bar {
+    background: var(--positive);
+    border-radius: 3px;
+}
+</style>
+
+{% endblock %}

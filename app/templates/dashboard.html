@@ -1,0 +1,569 @@
+
+{% extends "base.html" %}
+
+{% block title %}Executive Analytics Dashboard | Intelligent Student Feedback NLP{% endblock %}
+{% block page_title %}Analytics Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- Feedback source filtering -->
+<div class="card" style="margin-bottom: 24px; padding: 20px;">
+
+  <form method="GET"
+        action="{{ url_for('dashboard.dashboard') }}">
+
+    <label for="data_source" class="form-label"
+           style="font-weight: 600; margin-bottom: 10px; display: block;">
+      <i class="fa-solid fa-filter"></i>
+      Select Feedback Data Source
+    </label>
+
+    <select name="data_source"
+            id="data_source"
+            class="form-control"
+            onchange="this.form.submit()">
+
+      <option value="REAL"
+        {% if data_source == "REAL" %}selected{% endif %}>
+        Real Student Submissions
+      </option>
+
+      <option value="SYNTHETIC"
+        {% if data_source == "SYNTHETIC" %}selected{% endif %}>
+        Synthetic Demo Feedback
+      </option>
+
+      <option value="ALL"
+        {% if data_source == "ALL" %}selected{% endif %}>
+        All Feedback
+      </option>
+
+    </select>
+
+    <p style="margin-top: 10px; color: var(--text-muted); font-size: 0.85rem;">
+      Displaying:
+      <strong>{{ "{:,}".format(total_feedback) }}</strong>
+      feedback records from the selected data source.
+    </p>
+
+  </form>
+</div>
+
+
+<!-- KPI Cards -->
+<div class="kpi-grid">
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Total Feedback</span>
+      <i class="fa-solid fa-comments" style="color: var(--primary);"></i>
+    </div>
+    <div class="kpi-value" id="kpi-total-feedback">
+      {{ "{:,}".format(total_feedback) }}
+    </div>
+    <div class="kpi-subtext">Cumulative submissions</div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Positive Sentiment</span>
+      <i class="fa-solid fa-smile" style="color: var(--positive);"></i>
+    </div>
+    <div class="kpi-value" style="color: var(--positive-text);">
+      <span id="kpi-pos-pct">{{ pos_pct }}%</span>
+    </div>
+    <div class="kpi-subtext">
+      <span id="kpi-pos-count">{{ pos_count }}</span> comments
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Neutral Sentiment</span>
+      <i class="fa-solid fa-meh" style="color: #D97706;"></i>
+    </div>
+    <div class="kpi-value" style="color: #B45309;">
+      <span id="kpi-neu-pct">{{ neu_pct }}%</span>
+    </div>
+    <div class="kpi-subtext">
+      <span id="kpi-neu-count">{{ neu_count }}</span> comments
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Negative Sentiment</span>
+      <i class="fa-solid fa-frown" style="color: var(--negative);"></i>
+    </div>
+    <div class="kpi-value" style="color: var(--negative-text);">
+      <span id="kpi-neg-pct">{{ neg_pct }}%</span>
+    </div>
+    <div class="kpi-subtext">
+      <span id="kpi-neg-count">{{ neg_count }}</span> comments
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Avg Compound Score</span>
+      <i class="fa-solid fa-calculator" style="color: var(--accent);"></i>
+    </div>
+    <div class="kpi-value">
+      {{ "+%.4f"|format(avg_compound) if avg_compound > 0 else "%.4f"|format(avg_compound) }}
+    </div>
+    <div class="kpi-subtext">
+      Scale: -1.000 to +1.000
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div class="kpi-header">
+      <span>Average Star Rating</span>
+      <i class="fa-solid fa-star" style="color: #F59E0B;"></i>
+    </div>
+    <div class="kpi-value">
+      {{ avg_rating }} / 5.0
+    </div>
+    <div class="kpi-subtext">
+      Optional student ratings
+    </div>
+  </div>
+
+</div>
+
+
+<!-- Primary Charts -->
+<div class="charts-grid">
+
+  <!-- Sentiment Donut -->
+  <div class="card col-4">
+
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">
+          <i class="fa-solid fa-chart-pie"
+             style="color: var(--primary);"></i>
+          Sentiment Split
+        </h3>
+        <p class="card-subtitle">
+          Selected feedback distribution
+        </p>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="sentimentDonut"
+              data-pos="{{ pos_count }}"
+              data-neu="{{ neu_count }}"
+              data-neg="{{ neg_count }}">
+      </canvas>
+    </div>
+
+  </div>
+
+  <!-- Sentiment Trend -->
+  <div class="card col-8">
+
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">
+          <i class="fa-solid fa-chart-line"
+             style="color: var(--accent);"></i>
+          Sentiment Trend (Last 90 Days)
+        </h3>
+        <p class="card-subtitle">
+          Continuous timeline
+        </p>
+      </div>
+
+      <div style="display: flex; gap: 0.5rem; background: var(--bg); padding: 0.25rem; border-radius: var(--radius-sm); border: 1px solid var(--border);">
+
+        <label style="font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.5rem; cursor: pointer;">
+          <input type="radio"
+                 name="trend-interval"
+                 value="daily"
+                 checked
+                 style="display: none;">
+          Daily
+        </label>
+
+        <label style="font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.5rem; cursor: pointer;">
+          <input type="radio"
+                 name="trend-interval"
+                 value="weekly"
+                 style="display: none;">
+          Weekly
+        </label>
+
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <canvas id="trendLine"></canvas>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- Secondary Charts -->
+<div class="charts-grid">
+
+  <!-- Aspect Sentiment Chart -->
+  <div class="card col-7">
+
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">
+          <i class="fa-solid fa-layer-group"
+             style="color: var(--primary);"></i>
+          Aspect-Based Sentiment Distribution
+        </h3>
+        <p class="card-subtitle">
+          Evaluated per sentence across 6 pedagogical dimensions
+        </p>
+      </div>
+    </div>
+
+    <div class="chart-container-tall">
+      <canvas id="aspectChart"></canvas>
+    </div>
+
+  </div>
+
+  <!-- Keyword Chart -->
+  <div class="card col-5">
+
+    <div class="card-header">
+      <div>
+        <h3 class="card-title">
+          <i class="fa-solid fa-tags"
+             style="color: var(--accent);"></i>
+          Frequent Key Themes
+        </h3>
+        <p class="card-subtitle">
+          Lemmatized unigrams from selected feedback
+        </p>
+      </div>
+    </div>
+
+    <div class="chart-container-tall">
+      <canvas id="keywordsBar"></canvas>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- Common Student Concerns -->
+<div class="card" style="margin-bottom: 2rem;">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-triangle-exclamation"
+           style="color: var(--negative-text);"></i>
+        Common Student Concerns
+      </h3>
+
+      <p class="card-subtitle">
+        Ranked analysis derived exclusively from negative feedback
+        ({{ concerns.negative_feedback_count }} comments)
+      </p>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.5rem;">
+
+    <!-- Criticized Aspects -->
+    <div>
+
+      <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text);">
+        Most Frequently Criticized Aspects
+      </h4>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+
+        {% if concerns.top_criticized_aspects %}
+
+          {% for item in concerns.top_criticized_aspects %}
+
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.85rem; background: var(--negative-bg); border-radius: var(--radius-sm); border: 1px solid rgba(248, 165, 165, 0.4);">
+
+            <span style="font-weight: 600; color: var(--negative-text); font-size: 0.9rem;">
+              {{ item.aspect }}
+            </span>
+
+            <span class="badge badge-negative">
+              {{ item.count }} mentions
+            </span>
+
+          </div>
+          {% endfor %}
+
+        {% else %}
+
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            No negative aspects recorded yet.
+          </p>
+
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- Negative Phrases -->
+    <div>
+
+      <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--text);">
+        Top Negative Bigrams & Phrases
+      </h4>
+
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+
+        {% if concerns.top_negative_phrases %}
+
+          {% for item in concerns.top_negative_phrases %}
+
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 0.85rem; background: var(--bg); border-radius: var(--radius-sm); border: 1px solid var(--border);">
+
+            <span style="font-weight: 500; color: var(--text); font-size: 0.9rem;">
+              "{{ item.phrase }}"
+            </span>
+
+            <span class="badge badge-neutral">
+              {{ item.count }} occurrences
+            </span>
+
+          </div>
+          {% endfor %}
+
+        {% else %}
+
+          <p style="font-size: 0.85rem; color: var(--text-muted);">
+            No negative phrases recorded yet.
+          </p>
+
+        {% endif %}
+
+      </div>
+    </div>
+
+  </div>
+</div>
+
+
+<!-- NLP Model Performance -->
+{% if eval_report and eval_report.models %}
+
+<div class="card" style="margin-bottom: 2rem;">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-microchip"
+           style="color: var(--primary);"></i>
+        NLP Model Performance & Evaluation
+      </h3>
+
+      <p class="card-subtitle">
+        Tuned on synthetic dataset
+        ({{ "{:,}".format(eval_report.dataset_size) }} rows)
+        &bull;
+        Optimal calibrated thresholds:
+        Pos &ge; {{ eval_report.best_thresholds.positive_threshold }},
+        Neg &le; {{ eval_report.best_thresholds.negative_threshold }}
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+
+    <table class="table">
+
+      <thead>
+        <tr>
+          <th>Model Configuration</th>
+          <th>Accuracy</th>
+          <th>Macro F1</th>
+          <th>Positive F1</th>
+          <th>Neutral F1</th>
+          <th>Negative F1</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% set m_base = eval_report.models.vader_baseline %}
+        {% set m_dom = eval_report.models.vader_domain %}
+        {% set m_tune = eval_report.models.vader_tuned %}
+        {% set m_lr = eval_report.models.sklearn_logistic_regression %}
+
+        <tr>
+          <td><strong>{{ m_base.name }}</strong></td>
+          <td>{{ "%.2f%%"|format(m_base.metrics.accuracy * 100) }}</td>
+          <td>{{ "%.4f"|format(m_base.metrics.macro_f1) }}</td>
+          <td>{{ "%.4f"|format(m_base.metrics.per_class.Positive.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m_base.metrics.per_class.Neutral.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m_base.metrics.per_class.Negative.f1_score) }}</td>
+        </tr>
+
+        <tr>
+          <td><strong>{{ m_dom.name }}</strong></td>
+          <td>{{ "%.2f%%"|format(m_dom.metrics.accuracy * 100) }}</td>
+          <td>{{ "%.4f"|format(m_dom.metrics.macro_f1) }}</td>
+          <td>{{ "%.4f"|format(m_dom.metrics.per_class.Positive.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m_dom.metrics.per_class.Neutral.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m_dom.metrics.per_class.Negative.f1_score) }}</td>
+        </tr>
+
+        <tr style="background: var(--positive-bg);">
+          <td>
+            <strong>{{ m_tune.name }}</strong>
+            <span class="badge badge-positive" style="margin-left: 0.5rem;">
+              Active Engine
+            </span>
+          </td>
+          <td><strong>{{ "%.2f%%"|format(m_tune.metrics.accuracy * 100) }}</strong></td>
+          <td><strong>{{ "%.4f"|format(m_tune.metrics.macro_f1) }}</strong></td>
+          <td>{{ "%.4f"|format(m_tune.metrics.per_class.Positive.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m_tune.metrics.per_class.Neutral.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m_tune.metrics.per_class.Negative.f1_score) }}</td>
+        </tr>
+
+        <tr>
+          <td><em>{{ m_lr.name }}</em></td>
+          <td>{{ "%.2f%%"|format(m_lr.metrics.accuracy * 100) }}</td>
+          <td>{{ "%.4f"|format(m_lr.metrics.macro_f1) }}</td>
+          <td>{{ "%.4f"|format(m_lr.metrics.per_class.Positive.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m_lr.metrics.per_class.Neutral.f1_score) }}</td>
+          <td>{{ "%.4f"|format(m_lr.metrics.per_class.Negative.f1_score) }}</td>
+        </tr>
+
+      </tbody>
+
+    </table>
+  </div>
+</div>
+
+{% endif %}
+
+
+<!-- Static CSS for feedback sentiment borders -->
+<style>
+.feedback-entry {
+    margin-bottom: 0.75rem;
+    border-left: 4px solid var(--neutral);
+}
+
+.feedback-positive {
+    border-left-color: var(--positive);
+}
+
+.feedback-negative {
+    border-left-color: var(--negative);
+}
+
+.feedback-neutral {
+    border-left-color: var(--neutral);
+}
+</style>
+
+
+<!-- Live Feedback Stream -->
+<div class="card">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-bolt"
+           style="color: var(--primary);"></i>
+        Live Feedback Stream
+      </h3>
+
+      <p class="card-subtitle">
+        Recent feedback from the selected data source
+      </p>
+    </div>
+
+    <a href="{{ url_for('dashboard.feedback_list_view') }}"
+       class="btn btn-secondary btn-sm">
+      View All Feedback
+    </a>
+  </div>
+
+  <div id="recent-feedback-container">
+
+    {% for fb in recent_feedback %}
+
+      {% if fb.sentiment_label == "Positive" %}
+        {% set sentiment_class = "feedback-positive" %}
+      {% elif fb.sentiment_label == "Negative" %}
+        {% set sentiment_class = "feedback-negative" %}
+      {% else %}
+        {% set sentiment_class = "feedback-neutral" %}
+      {% endif %}
+
+      <div class="card feedback-entry {{ sentiment_class }}">
+
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+
+          <div>
+            <strong>{{ fb.faculty.name }}</strong>
+            &bull;
+            <span style="color: var(--text-muted); font-size: 0.85rem;">
+              {{ fb.course.code }} - {{ fb.course.name }}
+            </span>
+          </div>
+
+          <div>
+            <span class="badge {{ fb.sentiment_label|badge_color }}">
+              {{ fb.sentiment_label }}
+              (
+              {{ "+%.4f"|format(fb.compound_score) if fb.compound_score > 0 else "%.4f"|format(fb.compound_score) }}
+              )
+            </span>
+          </div>
+
+        </div>
+
+        <p style="font-size: 0.92rem; color: var(--text); margin-bottom: 0.5rem;">
+          {{ fb.text }}
+        </p>
+
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+
+          <div>
+            {% for kw in fb.keywords %}
+              <span class="chip">{{ kw }}</span>
+            {% endfor %}
+          </div>
+
+          <span style="font-size: 0.75rem; color: var(--text-muted);">
+            {{ fb.created_at|format_dt }}
+          </span>
+
+        </div>
+
+      </div>
+
+    {% else %}
+
+      <p style="padding: 1rem; color: var(--text-muted);">
+        No feedback records available for this data source yet.
+      </p>
+
+    {% endfor %}
+
+  </div>
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+<script src="{{ url_for('static', filename='js/live.js') }}"></script>
+
+{% endblock %}

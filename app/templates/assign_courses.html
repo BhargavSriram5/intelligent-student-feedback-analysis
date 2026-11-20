@@ -1,0 +1,123 @@
+
+{% extends "base.html" %}
+
+{% block title %}Assign Courses | Feedback NLP{% endblock %}
+{% block page_title %}Faculty–Course Assignment{% endblock %}
+
+{% block content %}
+
+<!-- Faculty-Course Assignment Form -->
+<div class="card" style="margin-bottom: 24px;">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-link"></i>
+        Assign Course to Faculty
+      </h3>
+      <p class="card-subtitle">
+        Select a faculty member and the course they teach.
+      </p>
+    </div>
+  </div>
+
+  <form method="POST"
+        action="{{ url_for('admin_management.assign_courses') }}"
+        style="padding: 24px;">
+
+    <div style="margin-bottom: 20px;">
+      <label for="faculty_id">Select Faculty</label>
+
+      <select id="faculty_id"
+              name="faculty_id"
+              class="form-control"
+              required>
+
+        <option value="">Choose Faculty</option>
+
+        {% for faculty in faculty_list %}
+        <option value="{{ faculty.id }}">
+          {{ faculty.name }} - {{ faculty.department }}
+        </option>
+        {% endfor %}
+
+      </select>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+      <label for="course_id">Select Course</label>
+
+      <select id="course_id"
+              name="course_id"
+              class="form-control"
+              required>
+
+        <option value="">Choose Course</option>
+
+        {% for course in course_list %}
+        <option value="{{ course.id }}">
+          {{ course.code }} - {{ course.name }}
+        </option>
+        {% endfor %}
+
+      </select>
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+      <i class="fa-solid fa-plus"></i>
+      Assign Course
+    </button>
+
+  </form>
+</div>
+
+<!-- Existing Assignments -->
+<div class="card">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-list-check"></i>
+        Existing Faculty–Course Assignments
+      </h3>
+      <p class="card-subtitle">
+        Total Assignments: {{ assignments|length }}
+      </p>
+    </div>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Faculty Name</th>
+          <th>Department</th>
+          <th>Course Code</th>
+          <th>Course Name</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for assignment, faculty, course in assignments %}
+        <tr>
+          <td>{{ assignment.id }}</td>
+          <td><strong>{{ faculty.name }}</strong></td>
+          <td>{{ faculty.department }}</td>
+          <td>{{ course.code }}</td>
+          <td>{{ course.name }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" style="text-align: center; padding: 24px;">
+            No courses have been assigned yet.
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+{% endblock %}

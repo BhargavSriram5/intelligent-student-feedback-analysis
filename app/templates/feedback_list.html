@@ -1,0 +1,342 @@
+
+{% extends "base.html" %}
+
+{% block title %}Feedback Explorer & Search | Intelligent Feedback NLP{% endblock %}
+{% block page_title %}Feedback Explorer{% endblock %}
+
+{% block content %}
+
+<!-- SEARCH AND FILTER CARD -->
+<div class="card" style="margin-bottom: 1.5rem;">
+
+  <form method="GET"
+        action="{{ url_for('dashboard.feedback_list_view') }}"
+        style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; align-items: flex-end;">
+
+    <!-- DATA SOURCE FILTER -->
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="data_source" class="form-label">
+        Feedback Data Source
+      </label>
+
+      <select name="data_source"
+              id="data_source"
+              class="form-control">
+
+        <option value="REAL"
+          {% if data_source == "REAL" %}selected{% endif %}>
+          Real Student Submissions
+        </option>
+
+        <option value="SYNTHETIC"
+          {% if data_source == "SYNTHETIC" %}selected{% endif %}>
+          Synthetic Demo Feedback
+        </option>
+
+        <option value="ALL"
+          {% if data_source == "ALL" %}selected{% endif %}>
+          All Feedback
+        </option>
+
+      </select>
+    </div>
+
+    <!-- SEARCH COMMENTS -->
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="feedback-search" class="form-label">
+        Search Comments
+      </label>
+
+      <input type="text"
+             id="feedback-search"
+             name="search"
+             class="form-control"
+             placeholder="Search keywords..."
+             value="{{ search_query }}">
+    </div>
+
+    <!-- FACULTY FILTER -->
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="faculty_filter" class="form-label">
+        Filter Faculty
+      </label>
+
+      <select name="faculty_id"
+              id="faculty_filter"
+              class="form-control">
+
+        <option value="">All Faculty</option>
+
+        {% for f in faculty_list %}
+        <option value="{{ f.id }}"
+          {% if current_faculty == f.id %}selected{% endif %}>
+          {{ f.name }}
+        </option>
+        {% endfor %}
+
+      </select>
+    </div>
+
+    <!-- COURSE FILTER -->
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="course_filter" class="form-label">
+        Filter Course
+      </label>
+
+      <select name="course_id"
+              id="course_filter"
+              class="form-control">
+
+        <option value="">All Courses</option>
+
+        {% for c in courses_list %}
+        <option value="{{ c.id }}"
+          {% if current_course == c.id %}selected{% endif %}>
+          {{ c.code }} - {{ c.name }}
+        </option>
+        {% endfor %}
+
+      </select>
+    </div>
+
+    <!-- SENTIMENT FILTER -->
+    <div class="form-group" style="margin-bottom: 0;">
+      <label for="sentiment_filter" class="form-label">
+        Sentiment
+      </label>
+
+      <select name="sentiment"
+              id="sentiment_filter"
+              class="form-control">
+
+        <option value="">All Sentiments</option>
+
+        <option value="Positive"
+          {% if current_sentiment == "Positive" %}selected{% endif %}>
+          Positive
+        </option>
+
+        <option value="Neutral"
+          {% if current_sentiment == "Neutral" %}selected{% endif %}>
+          Neutral
+        </option>
+
+        <option value="Negative"
+          {% if current_sentiment == "Negative" %}selected{% endif %}>
+          Negative
+        </option>
+
+      </select>
+    </div>
+
+    <!-- FILTER ACTIONS -->
+    <div style="display: flex; gap: 0.5rem;">
+
+      <button type="submit" class="btn btn-primary">
+        <i class="fa-solid fa-filter"></i>
+        Apply
+      </button>
+
+      <a href="{{ url_for('dashboard.feedback_list_view') }}"
+         class="btn btn-secondary">
+        Reset
+      </a>
+
+    </div>
+
+  </form>
+</div>
+
+
+<!-- FEEDBACK RESULTS TABLE -->
+<div class="card">
+
+  <div class="card-header">
+    <div>
+      <h3 class="card-title">
+        <i class="fa-solid fa-list-check"
+           style="color: var(--primary);"></i>
+        Filtered Results
+      </h3>
+
+      <p class="card-subtitle">
+        Showing {{ feedbacks|length }} of
+        {{ "{:,}".format(total_items) }}
+        feedback comments
+      </p>
+    </div>
+
+    <!-- FILTERED CSV EXPORT -->
+    <a href="{{ url_for('api.export_csv',
+                        data_source=data_source,
+                        search=search_query,
+                        faculty_id=current_faculty,
+                        course_id=current_course,
+                        sentiment=current_sentiment) }}"
+       class="btn btn-secondary btn-sm">
+
+      <i class="fa-solid fa-file-csv"></i>
+      Export Filtered CSV
+
+    </a>
+  </div>
+
+  <div class="table-responsive">
+
+    <table class="table">
+
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Sentiment</th>
+          <th>Compound</th>
+          <th>Faculty</th>
+          <th>Course</th>
+          <th>Rating</th>
+          <th>Feedback Comment</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        {% if feedbacks %}
+
+          {% for fb in feedbacks %}
+
+          <tr>
+
+            <!-- DATE -->
+            <td style="white-space: nowrap; font-size: 0.82rem; color: var(--text-muted);">
+              {{ fb.created_at|format_dt }}
+            </td>
+
+            <!-- SENTIMENT -->
+            <td>
+              <span class="badge {{ fb.sentiment_label|badge_color }}">
+                {{ fb.sentiment_label }}
+              </span>
+            </td>
+
+            <!-- COMPOUND SCORE -->
+            <td style="font-weight: 600; font-size: 0.88rem;">
+              {{ "+%.4f"|format(fb.compound_score) if fb.compound_score > 0 else "%.4f"|format(fb.compound_score) }}
+            </td>
+
+            <!-- FACULTY -->
+            <td>
+              <strong>{{ fb.faculty.name }}</strong>
+            </td>
+
+            <!-- COURSE -->
+            <td>
+              <span class="chip chip-neutral" style="margin: 0;">
+                {{ fb.course.code }}
+              </span>
+            </td>
+
+            <!-- RATING -->
+            <td>
+              {% if fb.rating %}
+                <span style="color: #F59E0B; font-weight: 600;">
+                  <i class="fa-solid fa-star"></i>
+                  {{ fb.rating }}
+                </span>
+              {% else %}
+                <span style="color: var(--text-light);">
+                  -
+                </span>
+              {% endif %}
+            </td>
+
+            <!-- FEEDBACK TEXT -->
+            <td style="max-width: 480px;">
+
+              <div style="font-size: 0.9rem; color: var(--text); margin-bottom: 0.25rem;">
+                {{ fb.text }}
+              </div>
+
+              <div>
+                {% for kw in fb.keywords %}
+                  <span class="chip"
+                        style="font-size: 0.75rem; padding: 0.15rem 0.5rem;">
+                    {{ kw }}
+                  </span>
+                {% endfor %}
+              </div>
+
+            </td>
+
+          </tr>
+
+          {% endfor %}
+
+        {% else %}
+
+          <tr>
+            <td colspan="7"
+                style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+              No feedback records match the selected filters.
+            </td>
+          </tr>
+
+        {% endif %}
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+
+  <!-- PAGINATION -->
+  {% if total_pages > 1 %}
+
+  <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 1.25rem; border-top: 1px solid var(--border-light); margin-top: 1rem;">
+
+    <span style="font-size: 0.85rem; color: var(--text-muted);">
+      Page {{ page }} of {{ total_pages }}
+    </span>
+
+    <div style="display: flex; gap: 0.5rem;">
+
+      <!-- PREVIOUS PAGE -->
+      {% if page > 1 %}
+
+        <a href="{{ url_for('dashboard.feedback_list_view',
+                            data_source=data_source,
+                            page=page-1,
+                            search=search_query,
+                            faculty_id=current_faculty,
+                            course_id=current_course,
+                            sentiment=current_sentiment) }}"
+           class="btn btn-secondary btn-sm">
+          &larr; Previous
+        </a>
+
+      {% endif %}
+
+      <!-- NEXT PAGE -->
+      {% if page < total_pages %}
+
+        <a href="{{ url_for('dashboard.feedback_list_view',
+                            data_source=data_source,
+                            page=page+1,
+                            search=search_query,
+                            faculty_id=current_faculty,
+                            course_id=current_course,
+                            sentiment=current_sentiment) }}"
+           class="btn btn-secondary btn-sm">
+          Next &rarr;
+        </a>
+
+      {% endif %}
+
+    </div>
+
+  </div>
+
+  {% endif %}
+
+</div>
+
+{% endblock %}

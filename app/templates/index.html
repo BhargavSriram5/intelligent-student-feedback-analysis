@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+
+{% block title %}Intelligent Student Feedback Analysis System | Home{% endblock %}
+
+{% block public_content %}
+<!-- Hero Section -->
+<section class="hero">
+  <div style="max-width: 800px; margin: 0 auto;">
+    <div style="display: inline-block; padding: 0.35rem 0.95rem; background: var(--primary-light); color: var(--primary); border-radius: var(--radius-full); font-size: 0.82rem; font-weight: 600; margin-bottom: 1.25rem;">
+      <i class="fa-solid fa-shield-halved"></i> 100% Anonymous &bull; Real-Time Sentiment &bull; Multi-Aspect NLP
+    </div>
+    <h1 class="hero-title">
+      Transforming Student Voices into <span class="hero-highlight">Actionable Insights</span>
+    </h1>
+    <p class="hero-subtitle">
+      Submit completely anonymous feedback on courses and professors. Our NLP engine classifies sentiment, extracts key themes, and attributes pedagogical aspects instantly.
+    </p>
+    <div class="hero-actions">
+      <a href="{{ url_for('feedback.submit_feedback') }}" class="btn btn-primary" style="padding: 0.85rem 1.75rem; font-size: 1.05rem;">
+        <i class="fa-solid fa-pen-nib"></i> Give Anonymous Feedback
+      </a>
+      <a href="{{ url_for('auth.login') }}" class="btn btn-secondary" style="padding: 0.85rem 1.75rem; font-size: 1.05rem;">
+        <i class="fa-solid fa-chart-line"></i> View Admin Dashboard
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- KPI Quick Snapshot -->
+<section style="padding: 2rem 2rem 4rem; max-width: 1200px; margin: 0 auto;">
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span>Total Feedbacks Analyzed</span>
+        <i class="fa-solid fa-comments" style="color: var(--primary);"></i>
+      </div>
+      <div class="kpi-value">{{ "{:,}".format(total_feedbacks) }}</div>
+      <div class="kpi-subtext">Cumulative submissions across all semesters</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span>Positive Sentiment Ratio</span>
+        <i class="fa-solid fa-face-smile" style="color: var(--positive);"></i>
+      </div>
+      <div class="kpi-value" style="color: var(--positive-text);">{{ positive_rate }}%</div>
+      <div class="kpi-subtext">Calibrated VADER compound score &ge; 0.05</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span>Active Faculty Monitored</span>
+        <i class="fa-solid fa-chalkboard-user" style="color: var(--accent);"></i>
+      </div>
+      <div class="kpi-value">{{ total_faculty }}</div>
+      <div class="kpi-subtext">Computer Science & Engineering Department</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-header">
+        <span>Monitored Courses</span>
+        <i class="fa-solid fa-graduation-cap" style="color: #F59E0B;"></i>
+      </div>
+      <div class="kpi-value">{{ total_courses }}</div>
+      <div class="kpi-subtext">Undergraduate & postgraduate curricula</div>
+    </div>
+  </div>
+
+  <!-- Key Architecture Features Grid -->
+  <div style="margin-top: 3rem;">
+    <h2 style="font-size: 1.6rem; font-weight: 700; text-align: center; margin-bottom: 2rem; color: var(--text);">
+      How Our NLP Engine Operates
+    </h2>
+
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+      <div class="card">
+        <div style="width: 44px; height: 44px; background: var(--primary-light); color: var(--primary); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 1rem;">
+          <i class="fa-solid fa-user-secret"></i>
+        </div>
+        <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem;">Zero Personal Footprint</h3>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          We neither request nor record student names, emails, roll numbers, or IP addresses. Your feedback is entirely anonymous, encouraging honest and constructive dialogue.
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="width: 44px; height: 44px; background: var(--accent-light); color: var(--accent); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 1rem;">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem;">Aspect-Level Sentiment</h3>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          Sentences are evaluated individually across 6 dimensions: Teaching Quality, Course Difficulty, Syllabus Content, Learning Experience, Assessment & Grading, and Facilities.
+        </p>
+      </div>
+
+      <div class="card">
+        <div style="width: 44px; height: 44px; background: var(--positive-bg); color: var(--positive-text); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.3rem; margin-bottom: 1rem;">
+          <i class="fa-solid fa-bolt"></i>
+        </div>
+        <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 0.5rem;">Real-Time SSE Streaming</h3>
+        <p style="color: var(--text-muted); font-size: 0.92rem;">
+          As soon as feedback is submitted, the analytics dashboard updates live via Server-Sent Events (SSE) with seamless counter rolls and dynamic chart re-rendering.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

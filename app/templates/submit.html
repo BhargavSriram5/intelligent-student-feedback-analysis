@@ -1,0 +1,404 @@
+
+{% extends "base.html" %}
+
+{% block title %}Submit Anonymous Feedback | Intelligent Feedback Analysis{% endblock %}
+
+{% block public_content %}
+<div style="padding: 3rem 1.5rem; max-width: 720px; margin: 0 auto;">
+
+  {% if submission_success %}
+  <!-- Success Thank-You Card with Live NLP Results -->
+  <div class="card" style="border-top: 4px solid var(--positive); animation: fadeIn 0.4s ease;">
+    <div style="text-align: center; margin-bottom: 1.5rem;">
+      <div style="width: 56px; height: 56px; background: var(--positive-bg); color: var(--positive-text); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 1.8rem; margin-bottom: 0.75rem;">
+        <i class="fa-solid fa-check"></i>
+      </div>
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text);">
+        Thank You for Your Feedback!
+      </h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem;">
+        Your submission has been securely analyzed and recorded completely anonymously.
+      </p>
+    </div>
+
+    <!-- NLP Analysis Insights Card -->
+    <div style="background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem;">
+
+      <div style="font-size: 0.85rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em; margin-bottom: 0.75rem;">
+        Live NLP Analysis Summary
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+
+        <div>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">
+            Detected Sentiment
+          </span>
+          <div style="margin-top: 0.25rem;">
+            <span class="badge {{ sentiment.label|badge_color }}" style="font-size: 0.9rem; padding: 0.35rem 0.85rem;">
+              {{ sentiment.label }}
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <span style="font-size: 0.82rem; color: var(--text-muted);">
+            VADER Compound Score
+          </span>
+          <div style="font-size: 1.25rem; font-weight: 700; color: var(--text); margin-top: 0.15rem;">
+            {{ "+%.4f"|format(sentiment.compound) if sentiment.compound > 0 else "%.4f"|format(sentiment.compound) }}
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Keywords Detected -->
+      <div style="margin-top: 0.75rem;">
+        <span style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">
+          Extracted Key Themes & Phrases:
+        </span>
+
+        <div>
+          {% if keywords %}
+            {% for kw in keywords %}
+              <span class="chip">{{ kw }}</span>
+            {% endfor %}
+          {% else %}
+            <span style="font-size: 0.85rem; color: var(--text-muted);">
+              No key themes detected.
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Aspect Highlights -->
+      {% set detected_aspects = [] %}
+      {% for asp, d in aspects.items() %}
+        {% if d.detected %}
+          {% set _ = detected_aspects.append((asp, d.sentiment)) %}
+        {% endif %}
+      {% endfor %}
+
+      {% if detected_aspects %}
+      <div style="margin-top: 1rem; padding-top: 0.75rem; border-top: 1px dashed var(--border);">
+        <span style="font-size: 0.82rem; color: var(--text-muted); display: block; margin-bottom: 0.35rem;">
+          Aspect Breakdown:
+        </span>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+          {% for asp_name, asp_sent in detected_aspects %}
+            <span class="badge {{ asp_sent|badge_color }}">
+              {{ asp_name }}: {{ asp_sent }}
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+
+    <div style="display: flex; justify-content: center; gap: 1rem;">
+      <a href="{{ url_for('feedback.submit_feedback') }}" class="btn btn-primary">
+        <i class="fa-solid fa-plus"></i> Submit Another Response
+      </a>
+
+      <a href="{{ url_for('feedback.index') }}" class="btn btn-secondary">
+        Return Home
+      </a>
+    </div>
+  </div>
+
+  {% else %}
+
+  <!-- Student Feedback Form -->
+  <div class="card" style="box-shadow: var(--shadow-card);">
+
+    <div style="margin-bottom: 1.5rem;">
+      <h2 style="font-size: 1.5rem; font-weight: 700; color: var(--text); margin-bottom: 0.35rem;">
+        Anonymous Student Feedback
+      </h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Your identity is strictly protected. No names, IDs, or IP addresses are collected.
+      </p>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('feedback.submit_feedback') }}"
+          id="feedback-form">
+
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <!-- Faculty Dropdown -->
+      <div class="form-group">
+
+        <label for="faculty_id" class="form-label">
+          Select Faculty Member
+          <span style="color: var(--negative-text);">*</span>
+        </label>
+
+        <select name="faculty_id"
+                id="faculty_id"
+                class="form-control"
+                required>
+
+          <option value="">-- Choose Professor --</option>
+
+          {% for fac in faculty_list %}
+          <option value="{{ fac.id }}"
+            {% if form_data and form_data.get('faculty_id')|int == fac.id %}
+              selected
+            {% endif %}>
+            {{ fac.name }} ({{ fac.department }})
+          </option>
+          {% endfor %}
+
+        </select>
+      </div>
+
+      <!-- Dynamic Course Dropdown -->
+      <div class="form-group">
+
+        <label for="course_id" class="form-label">
+          Select Course
+          <span style="color: var(--negative-text);">*</span>
+        </label>
+
+        <select name="course_id"
+                id="course_id"
+                class="form-control"
+                required
+                disabled>
+
+          <option value="">-- Select a Professor First --</option>
+
+          {% for crs in courses_list %}
+          <option value="{{ crs.id }}"
+            {% if form_data and form_data.get('course_id')|int == crs.id %}
+              selected
+            {% endif %}>
+            {{ crs.code }} - {{ crs.name }}
+          </option>
+          {% endfor %}
+
+        </select>
+
+        <small id="course-help" style="color: var(--text-muted); display: block; margin-top: 0.5rem;">
+          Select a professor to view assigned courses.
+        </small>
+
+      </div>
+
+      <!-- Optional Star Rating -->
+      <div class="form-group">
+
+        <label class="form-label">
+          Overall Experience Rating (Optional)
+        </label>
+
+        <div class="star-rating">
+
+          <input type="radio" id="star5" name="rating" value="5"
+            {% if form_data and form_data.get('rating') == '5' %}checked{% endif %}>
+          <label for="star5" title="5 stars">
+            <i class="fa-solid fa-star"></i>
+          </label>
+
+          <input type="radio" id="star4" name="rating" value="4"
+            {% if form_data and form_data.get('rating') == '4' %}checked{% endif %}>
+          <label for="star4" title="4 stars">
+            <i class="fa-solid fa-star"></i>
+          </label>
+
+          <input type="radio" id="star3" name="rating" value="3"
+            {% if form_data and form_data.get('rating') == '3' %}checked{% endif %}>
+          <label for="star3" title="3 stars">
+            <i class="fa-solid fa-star"></i>
+          </label>
+
+          <input type="radio" id="star2" name="rating" value="2"
+            {% if form_data and form_data.get('rating') == '2' %}checked{% endif %}>
+          <label for="star2" title="2 stars">
+            <i class="fa-solid fa-star"></i>
+          </label>
+
+          <input type="radio" id="star1" name="rating" value="1"
+            {% if form_data and form_data.get('rating') == '1' %}checked{% endif %}>
+          <label for="star1" title="1 star">
+            <i class="fa-solid fa-star"></i>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- Feedback Textarea -->
+      <div class="form-group">
+
+        <label for="feedback-text" class="form-label">
+          Detailed Feedback
+          <span style="color: var(--negative-text);">*</span>
+          <span style="font-weight: 400; color: var(--text-muted); font-size: 0.82rem;">
+            (15 to 1,000 characters)
+          </span>
+        </label>
+
+        <textarea
+          name="text"
+          id="feedback-text"
+          class="form-control"
+          placeholder="Share your thoughts on lecture clarity, course pace, assignments, syllabus, or exam fairness..."
+          minlength="15"
+          maxlength="1000"
+          required
+        >{{ form_data.get('text', '') if form_data else '' }}</textarea>
+
+        <div class="char-counter" id="char-count">
+          0 / 1000 chars
+        </div>
+
+      </div>
+
+      <!-- Submit Button -->
+      <div style="margin-top: 1.5rem;">
+        <button type="submit"
+                class="btn btn-primary"
+                id="submit-btn"
+                style="width: 100%; padding: 0.85rem;">
+          <i class="fa-solid fa-paper-plane"></i>
+          Submit Anonymous Feedback
+        </button>
+      </div>
+
+    </form>
+  </div>
+
+  {% endif %}
+
+</div>
+{% endblock %}
+
+
+{% block scripts %}
+
+<!-- Faculty-course mapping supplied by Flask -->
+<div id="faculty-course-data"
+     data-mapping='{{ faculty_course_map | default({}, true) | tojson | forceescape }}'
+     hidden></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const facultySelect = document.getElementById("faculty_id");
+    const courseSelect = document.getElementById("course_id");
+    const courseHelp = document.getElementById("course-help");
+    const mappingElement = document.getElementById("faculty-course-data");
+
+    if (!facultySelect || !courseSelect || !mappingElement) {
+        return;
+    }
+
+    // Load the mappings generated by Flask
+    let facultyCourseMap = {};
+
+    try {
+        facultyCourseMap = JSON.parse(
+            mappingElement.getAttribute("data-mapping") || "{}"
+        );
+    } catch (error) {
+        console.error("Unable to load faculty-course assignments:", error);
+    }
+
+    // Save the complete list of courses
+    const allCourses = Array.from(courseSelect.options)
+        .filter(option => option.value !== "")
+        .map(option => ({
+            id: String(option.value),
+            name: option.textContent.trim()
+        }));
+
+    // Preserve selection when the server re-renders the form
+    const previousCourse = courseSelect.value;
+
+    // Create a course option safely
+    function addCourseOption(id, name) {
+        const option = document.createElement("option");
+        option.value = id;
+        option.textContent = name;
+        courseSelect.appendChild(option);
+    }
+
+    // Update courses according to the selected professor
+    function updateCourses(keepPrevious = false) {
+
+        const facultyId = facultySelect.value;
+
+        // Get course IDs assigned to this faculty member
+        const allowedCourses = (
+            facultyCourseMap[facultyId] || []
+        ).map(String);
+
+        // Remove previous dropdown options
+        courseSelect.replaceChildren();
+
+        if (!facultyId) {
+            addCourseOption("", "-- Select a Professor First --");
+            courseSelect.disabled = true;
+
+            if (courseHelp) {
+                courseHelp.textContent =
+                    "Select a professor to view assigned courses.";
+            }
+            return;
+        }
+
+        // Filter courses using assigned course IDs
+        const filteredCourses = allCourses.filter(course =>
+            allowedCourses.includes(course.id)
+        );
+
+        if (filteredCourses.length === 0) {
+            addCourseOption("", "-- No Courses Assigned --");
+            courseSelect.disabled = true;
+
+            if (courseHelp) {
+                courseHelp.textContent =
+                    "No courses are assigned to this professor. Please contact the administrator.";
+            }
+            return;
+        }
+
+        // Enable the dropdown
+        courseSelect.disabled = false;
+        addCourseOption("", "-- Choose Course --");
+
+        filteredCourses.forEach(course => {
+            addCourseOption(course.id, course.name);
+        });
+
+        // Restore previously selected course if valid
+        if (
+            keepPrevious &&
+            allowedCourses.includes(String(previousCourse))
+        ) {
+            courseSelect.value = previousCourse;
+        } else {
+            courseSelect.value = "";
+        }
+
+        if (courseHelp) {
+            courseHelp.textContent =
+                "Showing courses assigned to the selected professor.";
+        }
+    }
+
+    // React whenever student selects a different faculty
+    facultySelect.addEventListener("change", function () {
+        updateCourses(false);
+    });
+
+    // Filter the dropdown when page first loads
+    updateCourses(true);
+
+});
+</script>
+
+{% endblock %}
