@@ -167,11 +167,12 @@ Open your browser at `http://127.0.0.1:5000`.
 
 ## Default Admin Credentials
 
-- **URL**: `http://127.0.0.1:5000/login`
-- **Username**: `admin`
-- **Password**: `adminpassword123`
+## Admin Login
 
-*(Configurable in `.env`)*
+The application provides a secure admin login page.
+
+Admin credentials are configured locally using environment variables
+and are not included in this repository.
 
 ---
 
