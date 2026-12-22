@@ -51,9 +51,18 @@ class Config:
     SECRET_KEY: str = os.getenv(
         "SECRET_KEY", "student-feedback-nlp-secret-key-3489240"
     )
-    SQLALCHEMY_DATABASE_URI: str = os.getenv(
-        "DATABASE_URL", f"sqlite:///{DATA_DIR / 'feedback.db'}"
-    )
+
+    @staticmethod
+    def _database_uri() -> str:
+        env_uri = os.getenv("DATABASE_URL")
+        if env_uri:
+            return env_uri
+        # On Vercel the project folder is read-only; only /tmp is writable.
+        if os.getenv("VERCEL") or os.getenv("VERCEL_ENV"):
+            return "sqlite:////tmp/feedback.db"
+        return f"sqlite:///{DATA_DIR / 'feedback.db'}"
+
+    SQLALCHEMY_DATABASE_URI: str = _database_uri.__func__()
     SQLALCHEMY_TRACK_MODIFICATIONS: bool = False
 
     # Session settings

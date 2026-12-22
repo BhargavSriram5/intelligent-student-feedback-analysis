@@ -20,21 +20,36 @@ import nltk
 _NLTK_RESOURCES_CHECKED = False
 
 
+# Paths where each required NLTK resource is expected to be found
+_NLTK_RESOURCE_PATHS = {
+    "vader_lexicon": ["sentiment/vader_lexicon.zip", "sentiment/vader_lexicon/vader_lexicon.txt"],
+    "stopwords": ["corpora/stopwords", "corpora/stopwords.zip"],
+    "punkt": ["tokenizers/punkt", "tokenizers/punkt.zip"],
+    "punkt_tab": ["tokenizers/punkt_tab", "tokenizers/punkt_tab.zip"],
+    "wordnet": ["corpora/wordnet", "corpora/wordnet.zip"],
+    "omw-1.4": ["corpora/omw-1.4", "corpora/omw-1.4.zip"],
+}
+
+
+def _nltk_resource_present(paths: List[str]) -> bool:
+    for path in paths:
+        try:
+            nltk.data.find(path)
+            return True
+        except LookupError:
+            continue
+    return False
+
+
 def ensure_nltk_resources() -> None:
     """Safely check and download required NLTK datasets on first run."""
     global _NLTK_RESOURCES_CHECKED
     if _NLTK_RESOURCES_CHECKED:
         return
 
-    resources = [
-        "vader_lexicon",
-        "stopwords",
-        "punkt",
-        "punkt_tab",
-        "wordnet",
-        "omw-1.4",
-    ]
-    for res in resources:
+    for res, paths in _NLTK_RESOURCE_PATHS.items():
+        if _nltk_resource_present(paths):
+            continue
         try:
             nltk.download(res, quiet=True)
         except Exception:

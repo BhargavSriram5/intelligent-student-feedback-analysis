@@ -1,207 +1,390 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}Intelligent Student Feedback Analysis System{% endblock %}</title>
+
+  <title>
+    {% block title %}
+    Intelligent Student Feedback Analysis System
+    {% endblock %}
+  </title>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- FontAwesome Icons via CDN -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  >
 
-  <!-- Custom SaaS Stylesheet -->
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <!-- FontAwesome Icons -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+  >
 
-  <!-- Chart.js 4.x via CDN -->
+  <!-- Custom Stylesheet -->
+  <link
+    rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}"
+  >
+
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   {% block head %}{% endblock %}
 </head>
+
 <body>
 
-  {% if session.get('admin_logged_in') and request.path != '/' and request.path != '/submit' and request.path != '/login' %}
-  <!-- Authenticated Dashboard Layout -->
+  {% if session.get('admin_logged_in')
+        and request.path != '/'
+        and request.path != '/submit'
+        and request.path != '/login' %}
+
+  <!-- ============================= -->
+  <!-- ADMIN DASHBOARD LAYOUT -->
+  <!-- ============================= -->
+
   <div class="app-container">
-    <!-- Left Sidebar -->
+
+    <!-- LEFT SIDEBAR -->
     <aside class="sidebar">
+
       <div class="sidebar-header">
         <div class="brand-icon">
           <i class="fa-solid fa-brain"></i>
         </div>
-        <div style="font-weight: 700; font-size: 1.05rem;">Feedback NLP</div>
+
+        <div style="font-weight: 700; font-size: 1.05rem;">
+          Feedback NLP
+        </div>
       </div>
 
       <ul class="sidebar-menu">
+
+        <!-- ANALYTICS OVERVIEW -->
         <li class="sidebar-item">
-          <a href="{{ url_for('dashboard.dashboard') }}" class="sidebar-link {% if request.path == '/dashboard' %}active{% endif %}">
-            <span class="sidebar-icon"><i class="fa-solid fa-chart-pie"></i></span>
+          <a
+            href="{{ url_for('dashboard.dashboard') }}"
+            class="sidebar-link {% if request.path == '/dashboard' %}active{% endif %}"
+          >
+            <span class="sidebar-icon">
+              <i class="fa-solid fa-chart-pie"></i>
+            </span>
             <span>Analytics Overview</span>
           </a>
         </li>
+
+        <!-- FACULTY LEADERBOARD -->
         <li class="sidebar-item">
-          <a href="{{ url_for('dashboard.faculty_list_view') }}" class="sidebar-link {% if request.path.startswith('/faculty') %}active{% endif %}">
-            <span class="sidebar-icon"><i class="fa-solid fa-chalkboard-user"></i></span>
+          <a
+            href="{{ url_for('dashboard.faculty_list_view') }}"
+            class="sidebar-link {% if request.path.startswith('/faculty') %}active{% endif %}"
+          >
+            <span class="sidebar-icon">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </span>
             <span>Faculty Leaderboard</span>
           </a>
         </li>
-        
-<li class="sidebar-item">
-  <a href="{{ url_for('admin_management.manage_faculty') }}"
-     class="sidebar-link {% if request.path == '/admin/faculty' %}active{% endif %}">
-    <span class="sidebar-icon">
-      <i class="fa-solid fa-user-plus"></i>
-    </span>
-    <span>Manage Faculty</span>
-  </a>
-</li>
 
-<li class="sidebar-item">
-  <a href="{{ url_for('admin_management.manage_courses') }}"
-     class="sidebar-link {% if request.path == '/admin/courses' %}active{% endif %}">
-    <span class="sidebar-icon">
-      <i class="fa-solid fa-book-medical"></i>
-    </span>
-    <span>Manage Courses</span>
-  </a>
-</li>
-
-<li class="sidebar-item">
-  <a href="{{ url_for('admin_management.assign_courses') }}"
-     class="sidebar-link {% if request.path == '/admin/assign-courses' %}active{% endif %}">
-    <span class="sidebar-icon">
-      <i class="fa-solid fa-link"></i>
-    </span>
-    <span>Assign Courses</span>
-  </a>
-</li>
-
-
+        <!-- MANAGE FACULTY -->
         <li class="sidebar-item">
-          <a href="{{ url_for('dashboard.course_list_view') }}" class="sidebar-link {% if request.path.startswith('/course') %}active{% endif %}">
-            <span class="sidebar-icon"><i class="fa-solid fa-book-bookmark"></i></span>
+          <a
+            href="{{ url_for('admin_management.manage_faculty') }}"
+            class="sidebar-link {% if request.path == '/admin/faculty' %}active{% endif %}"
+          >
+            <span class="sidebar-icon">
+              <i class="fa-solid fa-user-plus"></i>
+            </span>
+            <span>Manage Faculty</span>
+          </a>
+        </li>
+
+        <!-- MANAGE COURSES -->
+        <li class="sidebar-item">
+          <a
+            href="{{ url_for('admin_management.manage_courses') }}"
+            class="sidebar-link {% if request.path == '/admin/courses' %}active{% endif %}"
+          >
+            <span class="sidebar-icon">
+              <i class="fa-solid fa-book-medical"></i>
+            </span>
+            <span>Manage Courses</span>
+          </a>
+        </li>
+
+        <!-- ASSIGN COURSES -->
+        <li class="sidebar-item">
+          <a
+            href="{{ url_for('admin_management.assign_courses') }}"
+            class="sidebar-link {% if request.path == '/admin/assign-courses' %}active{% endif %}"
+          >
+            <span class="sidebar-icon">
+              <i class="fa-solid fa-link"></i>
+            </span>
+            <span>Assign Courses</span>
+          </a>
+        </li>
+
+        <!-- COURSES OVERVIEW -->
+        <li class="sidebar-item">
+          <a
+            href="{{ url_for('dashboard.course_list_view') }}"
+            class="sidebar-link {% if request.path.startswith('/course') %}active{% endif %}"
+          >
+            <span class="sidebar-icon">
+              <i class="fa-solid fa-book-bookmark"></i>
+            </span>
             <span>Courses</span>
           </a>
         </li>
+
+        <!-- FEEDBACK EXPLORER -->
         <li class="sidebar-item">
-          <a href="{{ url_for('dashboard.feedback_list_view') }}" class="sidebar-link {% if request.path == '/feedback-list' %}active{% endif %}">
-            <span class="sidebar-icon"><i class="fa-solid fa-comments"></i></span>
+          <a
+            href="{{ url_for('dashboard.feedback_list_view') }}"
+            class="sidebar-link {% if request.path == '/feedback-list' %}active{% endif %}"
+          >
+            <span class="sidebar-icon">
+              <i class="fa-solid fa-comments"></i>
+            </span>
             <span>Feedback Explorer</span>
           </a>
         </li>
-        <li class="sidebar-item" style="margin-top: 1rem; border-top: 1px solid var(--border-light); padding-top: 1rem;">
-          <a href="{{ url_for('feedback.submit_feedback') }}" target="_blank" class="sidebar-link">
-            <span class="sidebar-icon"><i class="fa-solid fa-arrow-up-right-from-square"></i></span>
-            <span>Student Form</span>
+
+        <!-- STUDENT FEEDBACK FORM -->
+        <!-- Opens in the SAME browser tab -->
+        <li
+          class="sidebar-item"
+          style="margin-top: 1rem; border-top: 1px solid var(--border-light); padding-top: 1rem;"
+        >
+          <a
+            href="{{ url_for('feedback.submit_feedback') }}"
+            class="sidebar-link"
+          >
+            <span class="sidebar-icon">
+              <i class="fa-solid fa-clipboard-list"></i>
+            </span>
+            <span>Student Feedback Form</span>
           </a>
         </li>
+
       </ul>
 
+      <!-- SIDEBAR FOOTER -->
       <div class="sidebar-footer">
-        <div style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.5rem;">
-          Signed in as <strong>{{ session.get('admin_username') }}</strong>
+
+        <div
+          style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.5rem;"
+        >
+          Signed in as
+          <strong>{{ session.get('admin_username') }}</strong>
         </div>
-        <a href="{{ url_for('auth.logout') }}" class="btn btn-secondary btn-sm" style="width: 100%;">
-          <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+
+        <a
+          href="{{ url_for('auth.logout') }}"
+          class="btn btn-secondary btn-sm"
+          style="width: 100%;"
+        >
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          Sign Out
         </a>
+
       </div>
+
     </aside>
 
-    <!-- Main Content Area -->
+    <!-- MAIN CONTENT AREA -->
     <div class="main-content">
-      <!-- Topbar with Live Indicator -->
+
+      <!-- TOPBAR -->
       <header class="topbar">
+
         <div style="display: flex; align-items: center; gap: 1rem;">
-          <button id="sidebar-toggle" class="btn btn-secondary btn-sm" style="display: none;">
+
+          <button
+            id="sidebar-toggle"
+            class="btn btn-secondary btn-sm"
+            style="display: none;"
+          >
             <i class="fa-solid fa-bars"></i>
           </button>
-          <h1 class="page-title">{% block page_title %}Analytics Dashboard{% endblock %}</h1>
+
+          <h1 class="page-title">
+            {% block page_title %}
+            Analytics Dashboard
+            {% endblock %}
+          </h1>
+
         </div>
 
         <div class="topbar-actions">
+
+          <!-- LIVE STATUS -->
           <div id="live-status-badge" class="live-indicator">
             <span class="pulse-dot"></span>
             <span class="live-text">Live</span>
           </div>
-          <a href="{{ url_for('api.export_csv') }}" class="btn btn-secondary btn-sm">
-            <i class="fa-solid fa-download"></i> Export CSV
+
+          <!-- CSV EXPORT -->
+          <a
+            href="{{ url_for('api.export_csv') }}"
+            class="btn btn-secondary btn-sm"
+          >
+            <i class="fa-solid fa-download"></i>
+            Export CSV
           </a>
+
         </div>
+
       </header>
 
-      <!-- Flash Messages -->
+      <!-- FLASH MESSAGES -->
       <div class="flash-container">
+
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% if messages %}
             {% for category, msg in messages %}
+
               <div class="alert alert-{{ category }}">
                 <span>{{ msg }}</span>
               </div>
+
             {% endfor %}
           {% endif %}
         {% endwith %}
+
       </div>
 
-      <!-- Page Content -->
+      <!-- ADMIN PAGE CONTENT -->
       <main class="content-body">
         {% block content %}{% endblock %}
       </main>
+
     </div>
   </div>
 
   {% else %}
 
-  <!-- Public Layout (Landing, Anonymous Submission, Login) -->
+  <!-- ============================= -->
+  <!-- PUBLIC WEBSITE LAYOUT -->
+  <!-- ============================= -->
+
   <div class="public-container">
+
+    <!-- NAVIGATION -->
     <nav class="navbar">
-      <a href="{{ url_for('feedback.index') }}" class="brand">
+
+      <a
+        href="{{ url_for('feedback.index') }}"
+        class="brand"
+      >
         <div class="brand-icon">
           <i class="fa-solid fa-brain"></i>
         </div>
+
         <span>Feedback NLP</span>
       </a>
 
       <ul class="nav-links">
-        <li><a href="{{ url_for('feedback.index') }}" class="{% if request.path == '/' %}active{% endif %}">Home</a></li>
-        <li><a href="{{ url_for('feedback.submit_feedback') }}" class="{% if request.path == '/submit' %}active{% endif %}">Submit Feedback</a></li>
+
+        <!-- HOME -->
+        <li>
+          <a
+            href="{{ url_for('feedback.index') }}"
+            class="{% if request.path == '/' %}active{% endif %}"
+          >
+            Home
+          </a>
+        </li>
+
+        <!-- SUBMIT FEEDBACK -->
+        <li>
+          <a
+            href="{{ url_for('feedback.submit_feedback') }}"
+            class="{% if request.path == '/submit' %}active{% endif %}"
+          >
+            Submit Feedback
+          </a>
+        </li>
+
+        <!-- ADMIN DASHBOARD OR LOGIN -->
         {% if session.get('admin_logged_in') %}
-          <li><a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary btn-sm">Dashboard</a></li>
+
+          <li>
+            <a
+              href="{{ url_for('dashboard.dashboard') }}"
+              class="btn btn-primary btn-sm"
+            >
+              <i class="fa-solid fa-arrow-left"></i>
+              Dashboard
+            </a>
+          </li>
+
         {% else %}
-          <li><a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm"><i class="fa-solid fa-lock"></i> Admin Portal</a></li>
+
+          <li>
+            <a
+              href="{{ url_for('auth.login') }}"
+              class="btn btn-secondary btn-sm"
+            >
+              <i class="fa-solid fa-lock"></i>
+              Admin Portal
+            </a>
+          </li>
+
         {% endif %}
+
       </ul>
+
     </nav>
 
-    <!-- Flash Messages -->
+    <!-- FLASH MESSAGES -->
     <div class="flash-container">
+
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           {% for category, msg in messages %}
+
             <div class="alert alert-{{ category }}">
               <span>{{ msg }}</span>
             </div>
+
           {% endfor %}
         {% endif %}
       {% endwith %}
+
     </div>
 
-    <!-- Main Public Content -->
+    <!-- PUBLIC CONTENT -->
     <main style="flex: 1;">
       {% block public_content %}{% endblock %}
     </main>
 
-    <!-- Public Footer -->
-    <footer style="background: var(--surface); border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.88rem;">
-      <p>Intelligent Student Feedback Analysis System Using NLP &bull; Anonymized, Privacy-First Architecture</p>
+    <!-- PUBLIC FOOTER -->
+    <footer
+      style="background: var(--surface); border-top: 1px solid var(--border); padding: 2rem; text-align: center; color: var(--text-muted); font-size: 0.88rem;"
+    >
+      <p>
+        Intelligent Student Feedback Analysis System Using NLP
+        &bull;
+        Anonymized, Privacy-First Architecture
+      </p>
     </footer>
+
   </div>
+
   {% endif %}
 
-  <!-- Scripts -->
+  <!-- JAVASCRIPT -->
   <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
   {% block scripts %}{% endblock %}
+
 </body>
 </html>
