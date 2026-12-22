@@ -144,21 +144,7 @@ def submit_feedback():
             if not course:
                 errors.append("Selected course does not exist.")
 
-        # 6. Validate Faculty-Course Assignment
-        if faculty is not None and course is not None:
-
-            valid_assignment = FacultyCourse.query.filter_by(
-                faculty_id=faculty.id,
-                course_id=course.id
-            ).first()
-
-            if valid_assignment is None:
-                errors.append(
-                    "This course is not assigned to the selected faculty member. "
-                    "Please choose a valid faculty-course combination."
-                )
-
-        # 7. Validate Rating
+        # 6. Validate Rating
         rating = None
 
         if rating_raw:
@@ -183,6 +169,20 @@ def submit_feedback():
             errors.append(
                 "Feedback must not exceed 1000 characters."
             )
+
+        # 8. Validate Faculty-Course Assignment
+        if faculty is not None and course is not None:
+
+            valid_assignment = FacultyCourse.query.filter_by(
+                faculty_id=faculty.id,
+                course_id=course.id
+            ).first()
+
+            if valid_assignment is None:
+                errors.append(
+                    "This course is not assigned to the selected faculty member. "
+                    "Please choose a valid faculty-course combination."
+                )
 
         # 9. Display Validation Errors
         if errors:

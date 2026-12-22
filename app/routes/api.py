@@ -204,19 +204,6 @@ def api_submit_feedback():
     if not course:
         errors.append("Invalid or missing course_id.")
 
-    # Verify faculty-course teaching assignment
-    if faculty is not None and course is not None:
-        assignment = FacultyCourse.query.filter_by(
-            faculty_id=faculty.id,
-            course_id=course.id
-        ).first()
-
-        if assignment is None:
-            errors.append(
-                "The selected course is not assigned "
-                "to this faculty member."
-            )
-
     # Validate rating
     if rating is not None and rating != "":
         try:
@@ -248,6 +235,19 @@ def api_submit_feedback():
         errors.append(
             "Feedback must not exceed 1000 characters."
         )
+
+    # Verify faculty-course teaching assignment
+    if faculty is not None and course is not None:
+        assignment = FacultyCourse.query.filter_by(
+            faculty_id=faculty.id,
+            course_id=course.id
+        ).first()
+
+        if assignment is None:
+            errors.append(
+                "The selected course is not assigned "
+                "to this faculty member."
+            )
 
     if errors:
         return jsonify({

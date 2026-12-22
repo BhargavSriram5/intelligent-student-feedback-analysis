@@ -13,7 +13,7 @@ sys.path.insert(0, str(BASE_DIR))
 
 from app import create_app
 from app.config import TestConfig
-from app.models import db, Admin, Faculty, Course, Feedback
+from app.models import db, Admin, Faculty, Course, Feedback, FacultyCourse
 
 
 @pytest.fixture
@@ -34,7 +34,11 @@ def app():
 
         course = Course(code="CS101", name="Test Algorithms", department="Computer Science")
         db.session.add(course)
+        db.session.commit()
 
+        # Assign the course to the faculty member so submission checks pass
+        assignment = FacultyCourse(faculty_id=faculty.id, course_id=course.id)
+        db.session.add(assignment)
         db.session.commit()
 
         yield app_instance
