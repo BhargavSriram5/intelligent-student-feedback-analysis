@@ -1,16 +1,7 @@
 {
-  "version": 2,
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/api/index.py" }
-  ],
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
-    "api/index.py": {
-      "includeFiles": [
-        "data/**",
-        "app/**",
-        "scripts/**",
-        "nltk_data/**"
-      ],
+    "wsgi.py": {
       "maxDuration": 60
     }
   }
