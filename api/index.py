@@ -1,8 +1,9 @@
 """Vercel serverless entrypoint for the Student Feedback Analysis System.
 
 Vercel's Python runtime loads the WSGI callable named ``app`` from this file.
-The project folder is read-only on Vercel, so the SQLite database and the
-downloaded NLTK corpora must live in /tmp.
+The project folder is read-only on Vercel, so the SQLite database must live
+in /tmp. NLTK data is bundled in the repo (``nltk_data/``) so no download is
+needed at cold start.
 """
 
 from __future__ import annotations
@@ -18,7 +19,9 @@ sys.path.insert(0, str(ROOT))
 IS_VERCEL = bool(os.getenv("VERCEL") or os.getenv("VERCEL_ENV"))
 
 if IS_VERCEL:
-    os.environ.setdefault("NLTK_DATA", "/tmp/nltk_data")
+    bundled_nltk = ROOT / "nltk_data"
+    if bundled_nltk.is_dir():
+        os.environ.setdefault("NLTK_DATA", str(bundled_nltk))
 
     # Copy a pre-seeded database to /tmp before the app opens any connection.
     if not os.getenv("DATABASE_URL"):

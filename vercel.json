@@ -5,7 +5,12 @@
   ],
   "functions": {
     "api/index.py": {
-      "includeFiles": "{data,app,scripts}/**",
+      "includeFiles": [
+        "data/**",
+        "app/**",
+        "scripts/**",
+        "nltk_data/**"
+      ],
       "maxDuration": 60
     }
   }

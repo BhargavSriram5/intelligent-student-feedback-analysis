@@ -11,6 +11,7 @@ Provides:
 
 from __future__ import annotations
 
+import os
 import re
 import unicodedata
 from typing import List, Set
@@ -47,11 +48,22 @@ def ensure_nltk_resources() -> None:
     if _NLTK_RESOURCES_CHECKED:
         return
 
+    # Pick a writable folder for downloads (the app folder is read-only on Vercel).
+    download_dir = None
+    for candidate in ("/tmp/nltk_data", os.path.join(os.path.expanduser("~"), "nltk_data")):
+        try:
+            os.makedirs(candidate, exist_ok=True)
+            if os.access(candidate, os.W_OK):
+                download_dir = candidate
+                break
+        except OSError:
+            continue
+
     for res, paths in _NLTK_RESOURCE_PATHS.items():
         if _nltk_resource_present(paths):
             continue
         try:
-            nltk.download(res, quiet=True)
+            nltk.download(res, download_dir=download_dir, quiet=True)
         except Exception:
             pass
     _NLTK_RESOURCES_CHECKED = True
