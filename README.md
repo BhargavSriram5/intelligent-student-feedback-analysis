@@ -2,6 +2,10 @@
 
 A full-stack, production-grade Flask web application that empowers university students to submit 100% anonymous feedback on faculty and courses while providing academic administrators with live, aspect-level NLP insights on an executive dashboard.
 
+## Live Demo
+
+Deployed on Vercel: https://intelligent-student-feedback-analys.vercel.app/
+
 ---
 
 ## Key Features
